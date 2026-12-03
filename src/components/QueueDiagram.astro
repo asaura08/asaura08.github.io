@@ -1,0 +1,103 @@
+---
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+const labels = {
+  es: {
+    title: 'Cola duradera y recuperación de tareas',
+    description: 'PostgreSQL guarda las tareas y sus asignaciones temporales. Redis avisa al worker, que reclama una tarea disponible. Si vence su lease, la tarea puede volver a estar disponible para otro intento.',
+    notice: 'Aviso',
+    queue: 'Cola persistente',
+    ready: 'Disponible',
+    leased: 'Con lease',
+    expired: 'Vence el lease',
+  },
+  en: {
+    title: 'Durable queue and job recovery',
+    description: 'PostgreSQL stores jobs and their time-limited leases. Redis wakes a worker, which claims an available job. If the lease expires, the job can become available for another attempt.',
+    notice: 'Wake-up',
+    queue: 'Durable queue',
+    ready: 'Available',
+    leased: 'Leased',
+    expired: 'Lease expires',
+  },
+}[lang];
+---
+
+<div class="queue-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 306" width="544" height="306"
+    role="img" aria-label={labels.title} aria-description={labels.description}>
+    <title>{labels.title}</title>
+    <desc>{labels.description}</desc>
+
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(46 47)" stroke="#9bc5b7" stroke-width="1.5">
+        <path d="m-14-4 14-7 14 7-14 7Z" fill="#284239" />
+        <path d="m-14 0 14 7 14-7m-28 4 14 7 14-7" />
+      </g>
+      <text x="70" y="52" class="technology">Redis</text>
+      <path d="M139 46h72 M314 46h54" stroke="#90b4a9" stroke-width="1.6" stroke-dasharray="3 5" />
+      <path d="m364 41 6 5-6 5" stroke="#afccc1" stroke-width="1.7" />
+      <text x="259" y="52" text-anchor="middle" class="annotation">{labels.notice}</text>
+
+      <g transform="translate(396 46)" stroke="#9bc5b7" stroke-width="1.5">
+        <rect x="-11" y="-10" width="22" height="20" rx="3" fill="#213730" />
+        <path d="m-5-3 3.5 3L-5 3 M1 3h4m-12-17v4m7-4v4m7-4v4m-14 20v4m7-4v4m7-4v4" />
+      </g>
+      <text x="419" y="52" class="technology">Worker</text>
+    </g>
+
+    <path d="M28 117 42 103h460l14 14v145l-14 14H42l-14-14Z" fill="#122523" stroke="#38534c" stroke-width="1.2" />
+    <path d="M28 118v-5l14-14h460l14 14v5" fill="none" stroke="#53786b" stroke-width="1.1" />
+    <path d="M28 147v-29l14-15h45" fill="none" stroke="#8bd4b6" stroke-width="1.8" />
+
+    <g transform="translate(59 132)" fill="none" stroke="#a8d7c3" stroke-width="1.5">
+      <path d="M-11-6v13c0 3 5 5 11 5s11-2 11-5V-6" fill="#213c33" />
+      <ellipse cy="-6" rx="11" ry="4.3" fill="#315246" />
+      <path d="M-11 0c0 3 5 5 11 5s11-2 11-5" />
+    </g>
+    <text x="80" y="139" class="technology">PostgreSQL</text>
+    <text x="220" y="139" class="annotation">{labels.queue}</text>
+
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M396 64v14l19 15v55" stroke="#aac8bf" stroke-width="1.25" />
+      <path d="m411 144 4 6 4-6" stroke="#c1d9ce" stroke-width="1.5" />
+
+      <path d="M227 184h118" stroke="#82ddbc" stroke-width="1.8" />
+      <path d="m338 178 8 6-8 6" stroke="#91e4c4" stroke-width="1.9" />
+      <circle cx="67" cy="184" r="6.6" stroke="#85dbba" stroke-width="1.5" />
+      <circle cx="67" cy="184" r="2" fill="#85dbba" />
+      <text x="84" y="191" class="state">{labels.ready}</text>
+      <circle cx="369" cy="184" r="7" stroke="#a9d8c1" stroke-width="1.5" />
+      <path d="M369 180v4l3 2" stroke="#c1e9d8" stroke-width="1.25" />
+      <text x="386" y="191" class="state">{labels.leased}</text>
+
+      <path d="M415 203v24l-11 11h-45 M181 238h-64l-12-12v-18" stroke="#80c2a9" stroke-width="1.4" />
+      <path d="m100 213 5-7 5 7" stroke="#91d0b6" stroke-width="1.6" />
+      <text x="271" y="244" text-anchor="middle" class="annotation">{labels.expired}</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .queue-diagram {
+    container-type: inline-size;
+    background: radial-gradient(ellipse at 60% 65%, #192724, #111a1e 76%);
+    color: #dce9e4;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  text { stroke: none; }
+  .technology {
+    font: 500 21px/1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: -.05em;
+    fill: #e0ede6;
+  }
+  .state { font: 580 23px/1 Instrument, system-ui, sans-serif; fill: #b6f3d9; }
+  .annotation { font: 430 18px/1 Instrument, system-ui, sans-serif; fill: #c1d4cb; }
+  @container (max-width: 430px) {
+    .technology { font-size: 23px; }
+    .state { font-size: 25px; }
+    .annotation { font-size: 20px; }
+  }
+</style>

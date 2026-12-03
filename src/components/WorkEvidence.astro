@@ -1,0 +1,50 @@
+---
+import type { Lang } from "../data/site";
+import type { PublicWork } from "../data/public-work";
+import QueueDiagram from "./QueueDiagram.astro";
+interface Props {
+  work: PublicWork;
+  lang: Lang;
+  caseUrl?: string;
+}
+const { work, lang, caseUrl } = Astro.props;
+const es = lang === "es";
+const preview = work.id === "zentrapi";
+const image = import.meta.env.BASE_URL.replace(/\/$/, "") + "/images/zentrapi.webp";
+---
+<article class:list={["work-evidence", { "evidence-detail": !caseUrl }]}>
+  <figure>
+    <div class="visual-frame">
+    {preview ? <a href={image} aria-label={es ? "Ampliar la captura de Zentrapi" : "Enlarge the Zentrapi screenshot"}><img src={image} alt={es ? "Panel de Zentrapi con capacidad de licencias y actividad de auditoría de la organización de demostración." : "Zentrapi dashboard showing license capacity and audit activity for the demo organization."} width="1440" height="900" loading="lazy" decoding="async"/></a> : <QueueDiagram {lang}/>}
+    </div>
+    <figcaption>{preview ? (es ? "Interfaz de la edición pública · Datos de demostración" : "Public edition interface · Demo data") : (es ? "Procesamiento de tareas · Arquitectura simplificada" : "Job processing · Simplified architecture")}</figcaption>
+  </figure>
+  <div class="evidence-copy">
+    <p class="eyebrow">{work.area[lang]}</p>
+    {caseUrl && <h3><a href={caseUrl}>{work.name}<span>{es ? "Ver caso" : "Read case"}</span></a></h3>}
+    {caseUrl ? <h4>{work.decision[lang]}</h4> : <h2>{work.decision[lang]}</h2>}
+    <p>{work.answer[lang]}</p>
+    <div class="evidence-links">
+      <a class="btn" href={work.source}>{es ? "Ver código en GitHub" : "View code on GitHub"}</a>
+      <a class="textlink" href={work.evidence}>{work.proofLabel[lang]}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .work-evidence{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  figure{background:#101b1e;margin:0}
+  .visual-frame{aspect-ratio:16/10;display:grid;align-content:center;background:#101b1e}
+  .visual-frame a{display:block;cursor:zoom-in}
+  figure img{display:block;width:100%;height:auto}
+  figcaption{font-size:.77rem;line-height:1.55;padding:.6rem 1rem}
+  .evidence-copy{display:flex;flex:1;align-items:flex-start;flex-direction:column;padding:clamp(1.25rem,2.4vw,2rem)}
+  .eyebrow{margin-bottom:.55rem}
+  h3{font-size:clamp(1.75rem,2.7vw,2.6rem)}
+  h3{width:100%} h3 a{display:flex;align-items:baseline;justify-content:space-between;gap:12px} h3 span{color:var(--mint);font-size:.875rem;letter-spacing:0;text-decoration:underline;text-underline-offset:3px}
+  h4{font-size:1.18rem;line-height:1.34;font-weight:600;letter-spacing:-.02em;margin:.9rem 0 .45rem}
+  .evidence-links{display:flex;gap:.8rem 1.15rem;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:1.2rem}
+  .evidence-detail{display:grid;grid-template-columns:1.2fr 1fr;align-items:center}
+  .evidence-detail h2{font-size:clamp(1.5rem,2.3vw,2.1rem);margin-top:0;text-wrap:balance}
+  @media(max-width:720px){.evidence-detail{grid-template-columns:1fr}}
+</style>

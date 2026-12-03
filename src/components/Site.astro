@@ -2,11 +2,8 @@
 import { getCollection, render } from "astro:content";
 import { getRelativeLocaleUrl, getAbsoluteLocaleUrl } from "astro:i18n";
 import {
-  projectStatus,
-  ids,
+  projectCatalog,
   areas,
-  categories,
-  stack,
   github,
   linkedin,
   htbLabs,
@@ -17,6 +14,9 @@ import {
   segment,
   type Lang,
 } from "../data/site";
+import { publicWork } from "../data/public-work";
+import WorkEvidence from "./WorkEvidence.astro";
+import ContributionList from "./ContributionList.astro";
 import CaseOverview from "./CaseOverview.astro";
 import SystemDiagram from "./SystemDiagram.astro";
 import "../main.css";
@@ -31,15 +31,16 @@ const url = (key: string, l: Lang = lang) =>
   getRelativeLocaleUrl(l, segment(key, l));
 const absolute = (l: Lang) => getAbsoluteLocaleUrl(l, segment(id, l));
 const all = await getCollection("projects");
-const projects = ids.map((key, index) => {
+const projects = projectCatalog.map(({ id: key, ...metadata }, index) => {
   const pair = all.filter(
     (entry) => entry.id === "es/" + key || entry.id === "en/" + key,
   );
   const entry = pair.find((entry) => entry.id === lang + "/" + key);
   if (!entry || pair.length !== 2) throw Error("Missing translation: " + key);
-  return { key, index, entry, ...entry.data };
+  return { key, index, entry, ...metadata, ...entry.data };
 });
 const current = projects.find((p) => p.key === id);
+const selectedWork = publicWork.find((work) => work.id === id);
 const rendered = current ? await render(current.entry) : null;
 const Content = rendered?.Content;
 const labels = navigation[lang];
@@ -49,8 +50,8 @@ const title =
     ? "Alfonso · Software Engineer | Backend, Platform & Security"
     : name + " · Alfonso";
 const bio = t(
-  "Soy ingeniero de software especializado en backend, infraestructura y seguridad. He construido plataformas SaaS, operado sistemas de producción y contribuido a proyectos open source. Trabajo en todo el ciclo técnico: desde la arquitectura y el código hasta el despliegue, la observabilidad y la seguridad.",
-  "I’m a software engineer specializing in backend, infrastructure and security. I’ve built SaaS platforms, operated production systems and contributed to open source. My work spans architecture, code, deployment, observability and security.",
+  "Soy Alfonso, ingeniero de software. En MetaZenIT llevé una plataforma de hosting a producción y aporté correcciones al código de Frappe. En Zentrapi y Recon ASM puedes ver cómo diseño el aislamiento entre organizaciones y la recuperación de tareas interrumpidas.",
+  "I’m Alfonso, a software engineer. At MetaZenIT I took a hosting platform into production and contributed fixes to Frappe. Zentrapi and Recon ASM show how I isolate tenant data and recover interrupted background jobs.",
 );
 const desc =
   current?.summary ??
@@ -98,14 +99,22 @@ const contact = t("Contactar", "Get in touch");
 const linkProof: Record<string, string> = {
   elk: github + "/elk-suricata",
   dns: github + "/dnsfuzzer",
+
 };
 const proofIndex: Record<string, number[]> = {
   hosting: [0, 2],
   gitops: [1],
   mail: [5, 6],
 };
-const displayPR =
-  id === "open-source" ? prs : id === "home" ? [prs[3], prs[0], prs[6]] : [];
+const evidenceFor = (key: string) => {
+  const work = publicWork.find((item) => item.id === key);
+  if (work) return { url: work.evidence, label: work.proofLabel[lang] };
+  if (linkProof[key]) return { url: linkProof[key], label: t("Ver repositorio", "View repository") };
+  const index = key === "open-source" ? 3 : key === "hosting" ? 2 : proofIndex[key]?.[0];
+  if (index === undefined) return;
+  const [repo, number] = prs[index];
+  return { url: "https://github.com/frappe/" + repo + "/pull/" + number, label: repo + " #" + number };
+};
 const fromBase = (file: string) =>
   import.meta.env.BASE_URL.replace(/\/$/, "") + "/" + file;
 ---
@@ -233,16 +242,21 @@ const fromBase = (file: string) =>
             </figure>
           </section>
           <div class="metrics">
-            {metrics.map(([v, n, d]) => (
+            {metrics.map(([v, n, d], index) => (
               <div>
                 <strong>{v}</strong>
-                <b>{n}</b>
+                <b><a href={url(["open-source", "gitops", "galera", "galera"][index])}>{n}</a></b>
                 <small>{d}</small>
               </div>
             ))}
           </div>
         </>
       )}
+      {id === "home" && <section class="block" id="public-work">
+        <div class="heading"><div><p class="eyebrow">{t("Código público", "Public code")}</p>
+          <h2>{t("Dos decisiones, con sus pruebas", "Two engineering decisions, tested")}</h2></div></div>
+        <div class="cards">{publicWork.map((work) => <WorkEvidence {work} {lang} caseUrl={url(work.id)} />)}</div>
+      </section>}
       {(id === "home" || id === "projects") && (
         <section class="block">
           <div class="heading">
@@ -268,10 +282,10 @@ const fromBase = (file: string) =>
               aria-label={t("Filtrar por disciplina", "Filter by discipline")}
               hidden
             >
-              {[t("Todos", "All"), ...areas].map((a, i) => (
+              {[t("Todos", "All"), ...areas, t("Con evidencia en GitHub", "With GitHub evidence")].map((a, i) => (
                 <button
                   type="button"
-                  data-filter={i - 1}
+                  data-filter={i === areas.length + 1 ? "github" : i - 1}
                   aria-pressed={i === 0}
                 >
                   {a}
@@ -280,8 +294,10 @@ const fromBase = (file: string) =>
             </div>
           )}
           <div class="cards">
-            {(id === "home" ? projects.slice(0, 2) : projects).map((p) => (
-              <article class="card" data-areas={categories[p.index].join(" ")}>
+            {(id === "home" ? projects.slice(0, 2) : projects).map((p) => {
+              const evidence = evidenceFor(p.key);
+              return (
+              <article class="card" data-areas={[...p.areas, ...(evidence ? ["github"] : [])].join(" ")}>
                 {art(p.index) && (
                   <a class="cardart" href={url(p.key)} aria-label={p.title}>
                     <SystemDiagram
@@ -293,17 +309,21 @@ const fromBase = (file: string) =>
                   </a>
                 )}
                 <div class="cardbody">
-                  <p class="eyebrow">{areas[categories[p.index][0]]}</p>
+                  <p class="eyebrow">{areas[p.areas[0]]}</p>
                   <h3>
                     <a href={url(p.key)}>{p.shortTitle}</a>
                   </h3>
                   {p.feature ? <div class="card-result"><strong>{p.feature.signal}</strong><p>{p.feature.context}</p></div> : <p>{p.summary}</p>}
-                  <a class="textlink" href={url(p.key)}>
-                    {t("Ver caso", "Read case study")}
-                  </a>
+                  <div class="actions">
+                    <a class="textlink" href={url(p.key)}>
+                      {t("Ver caso", "Read case study")}
+                    </a>
+                    {evidence && <a class="textlink" href={evidence.url}>{evidence.label}</a>}
+                  </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -314,11 +334,13 @@ const fromBase = (file: string) =>
               {labels[1]}
             </a>
             <p class="eyebrow">
-              {categories[current.index].map((a) => areas[a]).join(" / ")}
+              {current.areas.map((a) => areas[a]).join(" / ")}
             </p>
             <h1>{current.title}</h1>
             <p class="lead">{current.summary}</p>
           </section>
+          {selectedWork && <WorkEvidence work={selectedWork} {lang}/>}
+          {id === "open-source" && <ContributionList {lang}/>}
           {current.feature && <CaseOverview {id} {lang} {kind} feature={current.feature}/>}
           {kind && !current.feature && (
             <figure class="panel casefig">
@@ -332,9 +354,9 @@ const fromBase = (file: string) =>
               <p class="eyebrow">
                 {t("Estado del proyecto", "Project status")}
               </p>
-              <p class="status">{projectStatus[id][es ? 0 : 1]}</p>
+              <p class="status">{current.status[es ? 0 : 1]}</p>
               <h3>{t("Áreas y tecnologías", "Areas and technologies")}</h3>
-              <p>{stack[current.index]}</p>
+              <p>{current.stack}</p>
               {linkProof[id] && (
                 <a class="textlink" href={linkProof[id]}>
                   GitHub
@@ -359,35 +381,7 @@ const fromBase = (file: string) =>
           </div>
         </>
       )}
-      {displayPR.length > 0 && (
-        <section class="block">
-          <div class="heading">
-            <div>
-              <p class="eyebrow">Open Source</p>
-              <h2>
-                {t("Código incorporado upstream", "Code merged upstream")}
-              </h2>
-            </div>
-            {id === "home" && (
-              <a class="textlink" href={url("open-source")}>
-                {t("Ver las 7 contribuciones", "View all 7 contributions")}
-              </a>
-            )}
-          </div>
-          <div class="prs">
-            {displayPR.map((p) => (
-              <a href={"https://github.com/frappe/" + p[0] + "/pull/" + p[1]}>
-                <small>
-                  frappe/{p[0]} · #{p[1]}
-                </small>
-                <h3>{es ? p[2] : p[3]}</h3>
-                <p>{es ? p[4] : p[5]}</p>
-                <b>⑂ Merged</b>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
+      {id === "home" && <ContributionList {lang} moreUrl={url("open-source")}/>}
       {id === "home" && (
         <section class="block">
           <p class="eyebrow">

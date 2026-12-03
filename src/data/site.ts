@@ -1,21 +1,110 @@
 export type Lang = "es" | "en";
-export const ids = [
-  "hosting",
-  "galera",
-  "open-source",
-  "gitops",
-  "clinics",
-  "disclosure",
-  "marketplace",
-  "invoices",
-  "crm",
-  "mail",
-  "elk",
-  "dns",
-  "vision",
-  "xss",
-  "patas",
-  "recon",
+export const projectCatalog = [
+  {
+    id: "hosting",
+    areas: [0, 1],
+    stack: "Python · Frappe Press · Agent · Docker · Nginx",
+    status: ["Operado en producción", "Previously in production"],
+  },
+  {
+    id: "galera",
+    areas: [1],
+    stack: "MariaDB Galera · MaxScale · Kubernetes · Longhorn",
+    status: ["Implementado y probado", "Implemented and tested"],
+  },
+  {
+    id: "open-source",
+    areas: [4],
+    stack: "Python · JavaScript · Git",
+    status: ["Contribuciones fusionadas", "Merged contributions"],
+  },
+  {
+    id: "gitops",
+    areas: [1, 3],
+    stack: "K3s · Rancher · Argo CD · Kargo · Helm · Grafana",
+    status: ["Infraestructura operada", "Previously operated infrastructure"],
+  },
+  {
+    id: "clinics",
+    areas: [0, 2],
+    stack: "Frappe · MariaDB · REST · RBAC",
+    status: [
+      "Producto desarrollado, sin comercializar",
+      "Developed, pre-commercial product",
+    ],
+  },
+  {
+    id: "disclosure",
+    areas: [2],
+    stack: "Product Security · INCIBE-CERT",
+    status: ["Reportado y escalado", "Reported and escalated"],
+  },
+  {
+    id: "zentrapi",
+    areas: [0, 2],
+    stack: "FastAPI · PostgreSQL · Vue · TypeScript · Redis · Stripe",
+    status: ["Edición pública de referencia", "Public reference edition"],
+  },
+  {
+    id: "recon",
+    areas: [0, 2],
+    stack: "FastAPI · React · PostgreSQL",
+    status: ["Herramienta propia", "Personal engineering project"],
+  },
+  {
+    id: "marketplace",
+    areas: [0],
+    stack: "B2B · SaaS",
+    status: ["Participación en desarrollo", "Development contribution"],
+  },
+  {
+    id: "invoices",
+    areas: [3],
+    stack: "Stalwart · IMAP · Invoice Ninja",
+    status: ["Flujo implementado", "Implemented workflow"],
+  },
+  {
+    id: "crm",
+    areas: [3],
+    stack: "n8n · Frappe CRM",
+    status: ["Integración interna", "Internal integration"],
+  },
+  {
+    id: "mail",
+    areas: [1],
+    stack: "Stalwart · Frappe Mail",
+    status: ["Servicio operado", "Previously operated service"],
+  },
+  {
+    id: "elk",
+    areas: [2, 1],
+    stack: "Elastic Stack · Suricata",
+    status: ["Laboratorio reproducible", "Reproducible lab"],
+  },
+  {
+    id: "dns",
+    areas: [2],
+    stack: "Python · DNS",
+    status: ["Herramienta pública", "Public utility"],
+  },
+  {
+    id: "vision",
+    areas: [3],
+    stack: "Computer Vision · NVIDIA Tesla P4",
+    status: ["Experimento local", "Local experiment"],
+  },
+  {
+    id: "xss",
+    areas: [2],
+    stack: "PHP · Web Security",
+    status: ["Laboratorio didáctico", "Teaching lab"],
+  },
+  {
+    id: "patas",
+    areas: [0],
+    stack: "Nuxt · PostgreSQL · SSE",
+    status: ["En desarrollo", "In development"],
+  },
 ];
 export const navigation = {
   es: ["Inicio", "Proyectos", "Open Source", "Sobre mí", "Contacto"],
@@ -29,46 +118,11 @@ export const areas = [
   "Automation",
   "Open Source",
 ];
-export const categories = [
-  [0, 1],
-  [1],
-  [4],
-  [1, 3],
-  [0, 2],
-  [2],
-  [0],
-  [3],
-  [3],
-  [1],
-  [2, 1],
-  [2],
-  [3],
-  [2],
-  [0],
-  [0, 2],
-];
-export const stack = [
-  "Python · Frappe Press · Agent · Docker · Nginx",
-  "MariaDB Galera · MaxScale · Kubernetes · Longhorn",
-  "Python · JavaScript · Git",
-  "K3s · Rancher · Argo CD · Kargo · Helm · Grafana",
-  "Frappe · MariaDB · REST · RBAC",
-  "Product Security · INCIBE-CERT",
-  "B2B · SaaS",
-  "Stalwart · IMAP · Invoice Ninja",
-  "n8n · Frappe CRM",
-  "Stalwart · Frappe Mail",
-  "Elastic Stack · Suricata",
-  "Python · DNS",
-  "Computer Vision · NVIDIA Tesla P4",
-  "PHP · Web Security",
-  "Nuxt · PostgreSQL · SSE",
-  "FastAPI · React · PostgreSQL",
-];
 export const github = "https://github.com/asaura08";
 export const linkedin = "https://www.linkedin.com/in/alfonso-s-0585b2176";
 export const htbLabs = "https://app.hackthebox.com/public/users/297526";
-export const cwesCertificate = "https://profile.hackthebox.com/profile/019dba2b-0e3c-7166-a99d-f867d0e219a4/certificate/HTBCERT-AAFE49B023";
+export const cwesCertificate =
+  "https://profile.hackthebox.com/profile/019dba2b-0e3c-7166-a99d-f867d0e219a4/certificate/HTBCERT-AAFE49B023";
 export const prs = [
   [
     "press",
@@ -137,26 +191,9 @@ export function segment(id: string, l: Lang) {
   };
   return pages[id] ?? pages.projects + "/" + id;
 }
-export const pages = [...new Set([...sections.filter((id) => id !== "contact"), ...ids])];
-
-export const projectStatus: Record<string, [string, string]> = {
-  hosting: ["Operado en producción", "Previously in production"],
-  galera: ["Implementado y probado", "Implemented and tested"],
-  "open-source": ["Contribuciones fusionadas", "Merged contributions"],
-  gitops: ["Infraestructura operada", "Previously operated infrastructure"],
-  clinics: [
-    "Producto desarrollado, sin comercializar",
-    "Developed, pre-commercial product",
-  ],
-  disclosure: ["Reportado y escalado", "Reported and escalated"],
-  marketplace: ["Participación en desarrollo", "Development contribution"],
-  invoices: ["Flujo implementado", "Implemented workflow"],
-  crm: ["Integración interna", "Internal integration"],
-  mail: ["Servicio operado", "Previously operated service"],
-  elk: ["Laboratorio reproducible", "Reproducible lab"],
-  dns: ["Herramienta pública", "Public utility"],
-  vision: ["Experimento local", "Local experiment"],
-  xss: ["Laboratorio didáctico", "Teaching lab"],
-  patas: ["En desarrollo", "In development"],
-  recon: ["Herramienta propia", "Personal engineering project"],
-};
+export const pages = [
+  ...new Set([
+    ...sections.filter((id) => id !== "contact"),
+    ...projectCatalog.map((p) => p.id),
+  ]),
+];

@@ -1,0 +1,29 @@
+---
+import { prs, type Lang } from "../data/site";
+interface Props {
+  lang: Lang;
+  moreUrl?: string;
+}
+const {lang, moreUrl} = Astro.props;
+const es = lang === "es";
+const contributions = [prs[3], prs[2], prs[6], prs[0], prs[1], prs[4], prs[5]];
+---
+<section class="block">
+  <div class="heading">
+    <div>
+      <p class="eyebrow">Open Source</p>
+      <h2>{es ? "Cambios que Frappe incorporó" : "Changes merged by Frappe"}</h2>
+    </div>
+    {moreUrl && <a class="textlink" href={moreUrl}>{es ? "Ver las 7 contribuciones" : "View all 7 contributions"}</a>}
+  </div>
+  <div class="prs">
+    {(moreUrl ? contributions.slice(0,3) : contributions).map(p => (
+      <a href={"https://github.com/frappe/" + p[0] + "/pull/" + p[1]}>
+        <small>frappe/{p[0]} · #{p[1]}</small>
+        <h3>{es ? p[2] : p[3]}</h3>
+        <p>{es ? p[4] : p[5]}</p>
+        <b>⑂ Merged</b>
+      </a>
+    ))}
+  </div>
+</section>
